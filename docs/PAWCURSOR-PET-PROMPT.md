@@ -27,7 +27,15 @@ B｜使用已下载的模型
 子代理 A 核对出处、授权、骨骼、权重和正／侧／背／45° 观感；B 负责原版动作与 Windows 原生接入；C 用整包独立验收。有 Astra 就优先用于视觉和动作审查。保留指定角色的脸、发型、衣服、比例和材质；必要时在 Blender 补绑定、权重，校正朝向、比例、触地和穿模，不随意重做外观。
 
 三、接入原版实时动作
-以 miniongk/PawCursor v1.5.4 为基准：https://github.com/miniongk/PawCursor/releases/tag/v1.5.4 ，提交 8d8e380b4392d17c9580b846b4dd4954952fc6e9。优先续用本机已验收的 R3.1 和后续补丁；获得授权时，可从 https://github.com/murphyevergarden528-eng/PawCursor-OhWhale 取得源码。私有仓库本身不含角色素材。
+先把这套原版资料作为动作参考：
+
+- [GitHub 动作参考索引](https://github.com/murphyevergarden528-eng/PawCursor-OhWhale/tree/main/docs/motion-reference)
+- [GitHub 动作参考 ZIP](https://github.com/murphyevergarden528-eng/PawCursor-OhWhale/blob/main/docs/motion-reference/PawCursor-v1.5.4-Original-Motion-Reference.zip)（点击 Download raw file）
+- [原版猫 12 个动作分解图](https://github.com/murphyevergarden528-eng/PawCursor-OhWhale/blob/main/docs/motion-reference/PawCursor-Original-12-Actions.png)
+
+参考包含原版 C#、导出脚本和 120 Hz 仿真的关节 CSV。先对照原版的触发、节奏、落点和姿势，再做实时驱动；CSV 不是实测帧率，也不是适用于所有输入的固定动作。链接打不开时，用本机已有参考包或从官方源码重新导出，不要把它当成角色模型缺失。
+
+以 miniongk/PawCursor v1.5.4 为基准：https://github.com/miniongk/PawCursor/releases/tag/v1.5.4 ，提交 8d8e380b4392d17c9580b846b4dd4954952fc6e9。优先续用本机已验收的 R3.1 和后续补丁；可从 https://github.com/murphyevergarden528-eng/PawCursor-OhWhale 取得源码。仓库本身不含角色素材。
 
 沿用原版鼠标触发、节奏、连续 360° 朝向和实时姿势。把原版每帧的关节、爪部目标和落点约束映射到新角色的手脚、头与躯干，按角色比例优化转场、触地和遮挡。不要用固定待机／走路、整体晃动、换向贴图或相机绕拍代替实时动作。
 
