@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Windows.Forms;
 
@@ -6,7 +6,7 @@ using System.Windows.Forms;
 // the desktop cursor handle already sampled by DesktopCat to the system I-beam.
 internal sealed class TextHoverFade
 {
-    const double MinOpacity = 46;   // approximately 18 percent
+    const double MinOpacity = 25;   // approximately 10 percent
     double entered, left, opacity = 255;
     bool active;
 
@@ -51,8 +51,8 @@ internal sealed class TextHoverFade
             for (int i=0;i<fps;i++) f.Step(true,false,dt);
             byte k=255;
             for (int i=0;i<fps;i++){byte n=f.Step(true,true,dt);if(n>k) throw new InvalidDataException("Not fading");k=n;}
-            if (k!=46) throw new InvalidDataException("Incorrect dim opacity");
-            for (int i=0;i<Math.Max(1,fps/20);i++) if(f.Step(true,false,dt)!=46) throw new InvalidDataException("Brief pointer flicker");
+            if (k!=25) throw new InvalidDataException("Incorrect dim opacity");
+            for (int i=0;i<Math.Max(1,fps/20);i++) if(f.Step(true,false,dt)!=25) throw new InvalidDataException("Brief pointer flicker");
             for (int i=0;i<fps;i++){byte n=f.Step(true,false,dt);if(n<k) throw new InvalidDataException("Not restoring");k=n;}
             if (k!=255 || f.Step(false,true,dt)!=255) throw new InvalidDataException("Opacity failed to restore");
         }

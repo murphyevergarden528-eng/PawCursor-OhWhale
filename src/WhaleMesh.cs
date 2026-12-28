@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Collections.Generic;
 using System.Drawing.Imaging;
@@ -63,7 +63,11 @@ internal sealed partial class WhaleMesh : IDisposable
     public static bool Available { get { return File.Exists(AssetPath); } }
     public static WhaleMesh TryLoad()
     {
-        try { return new WhaleMesh(AssetPath); }
+        return TryLoad(AssetPath);
+    }
+    internal static WhaleMesh TryLoad(string path) {
+        if(path==null)return null;
+        try { return new WhaleMesh(path); }
         catch (IOException e) { Trace.WriteLine(e); return null; }
         catch (InvalidDataException e) { Trace.WriteLine(e); return null; }
         catch (UnauthorizedAccessException e) { Trace.WriteLine(e); return null; }

@@ -23,6 +23,7 @@ partial class DesktopCat
 
     void EndRenderer()
     {
+        readingContext.Stop();
         SetWhale(null);
         if (model != null)
         {
@@ -42,7 +43,7 @@ partial class DesktopCat
             y = input.pointer.Y - area.Y,
             width = area.Width,
             height = area.Height,
-            unit = unit,
+            unit = unit * PetCatalog.MovementScale(selectedPet),
             press = input.press,
             scroll = input.scroll,
             volume = input.volume,

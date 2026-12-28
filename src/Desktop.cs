@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.Windows.Forms;
@@ -98,6 +98,7 @@ partial class DesktopCat : Form
     readonly LaserOverlay laserOverlay = new LaserOverlay();
     readonly Icon icon;
     readonly bool test;
+    int selectedPet;
     bool hotkeyRegistered, firstRun;
     [StructLayout(LayoutKind.Sequential)]
     struct Device
@@ -125,9 +126,10 @@ partial class DesktopCat : Form
     static readonly int[] levels = { 0, 15, 35, 65, 100 };
     readonly Effects effects;
     readonly TextHoverFade readingFade = new TextHoverFade();
+    readonly ReadingContext readingContext = new ReadingContext();
     bool fadeOverText = true;
     readonly HashSet<string> seen = new HashSet<string>();
-    readonly string config = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PawCursor-OhWhale-LiveR3", "settings.txt");
+    readonly string config = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PawCursor-LocalPets-R33", "settings.txt");
     static readonly int TestFrames = 512 + 24 * coats.Length;
     bool paused, ready, drawing, started, yarn = true, hideFromCapture = true, laserTrail = true, toyReaction = true;
     int coat, lang, cursorToy, wheel, count, priorButtons, priorVol;
@@ -158,7 +160,7 @@ partial class DesktopCat : Form
         {
             Coat = coat,
             Whale = whale,
-            WhaleAvailable = WhaleMesh.Available,
+            PetIds = PetCatalog.Installed(), SelectedPet = selectedPet,
             FadeOverText = fadeOverText,
             Size = selected,
             VolumeIndex = Math.Max(0, Array.IndexOf(levels, effects.Volume)),
@@ -232,7 +234,7 @@ partial class DesktopCat : Form
     }
     void SyncStudio()
     {
-        tray.Text = whale == null ? "PawCursor - OhWhale Edition" : "PawCursor - OhWhale";
+        tray.Text = whale == null ? "PawCursor" : "PawCursor - " + PetCatalog.Label(selectedPet,lang);
         studio.SyncState(BuildStudioState(dpi));
     }
     void ToggleStudio()
@@ -250,6 +252,15 @@ partial class DesktopCat : Form
         Rectangle work = Screen.FromPoint(pt).WorkingArea;
         studio.OpenNear(pt, work, BuildStudioState(monDpi));
     }
+    bool SelectPet(int id) {
+        string path=id==0?null:PetCatalog.Asset(id);
+        if(id!=0 && path==null)return false;
+        SetWhale(null); selectedPet=0; ready=false;
+        if(id==0)return true;
+        var loaded=WhaleMesh.TryLoad(path);
+        if(loaded==null)return false;
+        SetWhale(loaded);selectedPet=id;return true;
+    }
     void SaveOptions()
     {
         if (test)
@@ -257,7 +268,7 @@ partial class DesktopCat : Form
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(config));
-            string line1 = String.Join(",", coat, selected, effects.Volume, yarn ? 1 : 0, lang, hideFromCapture ? 1 : 0, cursorToy, laserTrail ? 1 : 0, toyReaction ? 1 : 0, whale != null ? 1 : 0, fadeOverText ? 1 : 0);
+            string line1 = String.Join(",", coat, selected, effects.Volume, yarn ? 1 : 0, lang, hideFromCapture ? 1 : 0, cursorToy, laserTrail ? 1 : 0, toyReaction ? 1 : 0, selectedPet == 1 ? 1 : 0, fadeOverText ? 1 : 0, selectedPet);
             string body = String.IsNullOrEmpty(customCursorPath) ? line1 : line1 + Environment.NewLine + customCursorPath;
             File.WriteAllText(config, body);
         }
@@ -270,6 +281,8 @@ partial class DesktopCat : Form
         lang = Locale.Detect();
         firstRun = !test && !File.Exists(config);
         string source = config;
+        string oldConfig = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"PawCursor-OhWhale-LiveR3","settings.txt");
+        if(!File.Exists(source) && File.Exists(oldConfig)){source=oldConfig;firstRun=false;}
         if (!File.Exists(source))
         {
             string dir = Path.GetDirectoryName(config);
@@ -294,22 +307,21 @@ partial class DesktopCat : Form
                         selected = values[1];
                         volume = values[2];
                         yarn = values[3] != 0;
-                        if (source == config && values.Length >= 5 && values[4] >= 0 && values[4] < Locale.Count)
+                        if ((source == config || source == oldConfig) && values.Length >= 5 && values[4] >= 0 && values[4] < Locale.Count)
                             lang = values[4];
-                        if (source == config && values.Length >= 6)
+                        if ((source == config || source == oldConfig) && values.Length >= 6)
                             hideFromCapture = values[5] != 0;
-                        if (source == config && values.Length >= 7 && values[6] >= 0 && values[6] < CursorToys.Count)
+                        if ((source == config || source == oldConfig) && values.Length >= 7 && values[6] >= 0 && values[6] < CursorToys.Count)
                             cursorToy = values[6];
-                        if (source == config && values.Length >= 8)
+                        if ((source == config || source == oldConfig) && values.Length >= 8)
                             laserTrail = values[7] != 0;
-                        if (source == config && values.Length >= 9)
+                        if ((source == config || source == oldConfig) && values.Length >= 9)
                             toyReaction = values[8] != 0;
-                        if (source == config && values.Length >= 10 && values[9] != 0)
-                            whale = WhaleMesh.TryLoad();
-                        if (source == config && values.Length >= 11)
+                        if (source == config || source == oldConfig) SelectPet(PetCatalog.ReadChoice(values));
+                        if ((source == config || source == oldConfig) && values.Length >= 11)
                             fadeOverText = values[10] != 0;
                     }
-                    if (source == config && lines.Length >= 2)
+                    if ((source == config || source == oldConfig) && lines.Length >= 2)
                     {
                         string p = lines[1].Trim();
                         if (File.Exists(p)) customCursorPath = p;
@@ -323,9 +335,9 @@ partial class DesktopCat : Form
             }
             catch (Exception) {/* Invalid or unavailable settings use defaults. */}
         }
-        if (firstRun && WhaleMesh.Available) SetWhale(WhaleMesh.TryLoad());
+        if (firstRun && WhaleMesh.Available) SelectPet(1);
         effects.SetVolume(volume);
-        tray.Text = whale == null ? "PawCursor - OhWhale Edition" : "PawCursor - OhWhale";
+        tray.Text = whale == null ? "PawCursor" : "PawCursor - " + PetCatalog.Label(selectedPet,lang);
     }
     DesktopCat(EventWaitHandle stop, bool testing)
     {
@@ -353,26 +365,14 @@ partial class DesktopCat : Form
         effects = new Effects(test);
         studio.CoatPicked += id =>
         {
-            SetWhale(null);
+            SelectPet(0);
             coat = id;
             SaveOptions();
             SyncStudio();
         };
-        studio.WhaleToggled += delegate
-        {
-            if (whale != null) SetWhale(null);
-            else
-            {
-                var next = WhaleMesh.TryLoad();
-                if (next == null)
-                {
-                    MessageBox.Show("Cannot open the local OhWhale.paw3d asset.", "PawCursor");
-                    return;
-                }
-                SetWhale(next);
-            }
-            SaveOptions();
-            SyncStudio();
+        studio.PetPicked += id => {
+            if (id!=selectedPet && !SelectPet(id)) MessageBox.Show("Unable to open the selected local model.", "PawCursor");
+            SaveOptions(); SyncStudio();
         };
         studio.FadeOverTextToggled += delegate
         {
@@ -551,8 +551,8 @@ partial class DesktopCat : Form
     }
     void CreateSurface()
     {
-        scale = new[] { .7f, 1.16f, 1.54f }[selected];
-        int n = Math.Min(960, (int)Math.Ceiling(216 * scale * dpi));
+        scale = new[] { .7f, 1.16f, 1.54f }[selected] * PetCatalog.DisplayScale(selectedPet);
+        int n = Math.Min(PetCatalog.SurfaceBufferLimit(selectedPet), (int)Math.Ceiling(216 * scale * dpi));
         if (n == side)
             return;
         Release();
@@ -688,8 +688,6 @@ partial class DesktopCat : Form
                 return;
             }
             var input = Sample(cursor);
-            bool textCursor = !test && visible && fadeOverText && TextHoverFade.IsTextCursor(cursor.cursor);
-            byte petOpacity = test ? (byte)0 : readingFade.Step(fadeOverText, textCursor, input.dt);
             var mon = MonitorFromPoint(input.pointer, 2);
             input.reset |= !ready || mon != monitor;
             if (input.reset || count % 100 == 0)
@@ -704,6 +702,9 @@ partial class DesktopCat : Form
             Pose pose = await Render(input);
             if (IsDisposed || paused || !ready)
                 return;
+            var petCenter=new Point(pose.origin.X+side/2, pose.origin.Y+(int)(side*.7-12*scale*dpi));
+            bool textCursor = !test && visible && fadeOverText && readingContext.ShouldFade(cursor.cursor,cursor.pos,petCenter,priorButtons,input.scroll!=0);
+            byte petOpacity = test ? (byte)0 : readingFade.Step(fadeOverText,textCursor,input.dt);
             effects.Step(pose.state, input.time, coat == 1, pose.hit, pose.voice);
             bool laserActive = !test && !paused && cursorToy == CursorToys.Laser && laserTrail;
             if (!test)
@@ -739,7 +740,11 @@ partial class DesktopCat : Form
                 foreach (int level in levels)
                     effects.SetVolume(level);
                 MotionChecks.Verify();
-                TextHoverFade.Verify();
+                TextHoverFade.Verify(); ReadingContext.Verify(); for(int id=0;id<=5;id++) foreach(float baseSize in new[]{.7f,1.16f,1.54f}) {
+                    float oldScale=baseSize*(id==2?1.18f:1f), newScale=baseSize*PetCatalog.DisplayScale(id);
+                    if((id==2 && Math.Abs(newScale/oldScale-2)>.0001f) || ((id==0 || id==3 || id==5) && Math.Abs(newScale/oldScale-1)>.0001f) || Math.Abs(newScale*PetCatalog.MovementScale(id)-oldScale)>.0001f)
+                        throw new InvalidDataException("per-pet size or movement isolation");
+                }
                 Locale.VerifyAll(coats.Length, 12);
                 for (int toyId = 0; toyId < CursorToys.Custom; toyId++)
                 {
@@ -808,7 +813,7 @@ partial class DesktopCat : Form
             }
             catch (EntryPointNotFoundException) { SetProcessDPIAware(); }
             bool created;
-            using (var quit = new EventWaitHandle(false, EventResetMode.AutoReset, test ? null : @"Local\PawCursor.OhWhale.LiveR3.Desktop.Exit", out created))
+            using (var quit = new EventWaitHandle(false, EventResetMode.AutoReset, test ? null : @"Local\PawCursor.LocalPets.R33.Desktop.Exit", out created))
             {
                 if (!created)
                 {

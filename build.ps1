@@ -22,7 +22,13 @@ try {
  $out=Join-Path $PSScriptRoot 'bin';New-Item -ItemType Directory -Path $out -Force | Out-Null
  $target=Join-Path $out 'PawCursor.exe'
  $files=@(Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'src') -Filter '*.cs' -File | Sort-Object Name | ForEach-Object FullName)
- & $cc /nologo /unsafe /codepage:65001 /optimize+ /platform:x64 /target:winexe "/win32icon:$icon" "/out:$target" @resources @files
+ $uia=@('WindowsBase','UIAutomationTypes','UIAutomationClient') | ForEach-Object {
+    $gac=Join-Path $env:WINDIR "Microsoft.NET\assembly\GAC_MSIL\$_"
+    $ref=Get-ChildItem -LiteralPath $gac -Recurse -Filter "$_.dll" -File -ErrorAction SilentlyContinue | Select-Object -First 1
+    if(!$ref){throw "Missing .NET Framework library: $_"}
+    "/reference:$($ref.FullName)"
+ }
+ & $cc @uia /nologo /unsafe /codepage:65001 /optimize+ /platform:x64 /target:winexe "/win32icon:$icon" "/out:$target" @resources @files
  if($LASTEXITCODE){throw 'Build failed.'}
  if($Test){
    $t=Start-Process -FilePath $target -ArgumentList '--test' -WorkingDirectory $out -WindowStyle Hidden -PassThru

@@ -27,13 +27,13 @@ sealed partial class StudioWindow : Form
         public bool Yarn, HideFromCapture, Paused, LaserTrail, ToyReaction;
         public string CustomCursorPath;
         public WhaleMesh Whale;
-        public bool WhaleAvailable;
+        public int[] PetIds=new int[0]; public int SelectedPet;
         public bool FadeOverText = true;
         public float Dpi;
     }
 
     public event Action<int> CoatPicked;
-    public event Action WhaleToggled;
+    public event Action<int> PetPicked;
     public event Action FadeOverTextToggled;
     public event Action<int> CursorPicked;
     public event Action CustomCursorRequested;
@@ -543,7 +543,7 @@ sealed partial class StudioWindow : Form
             }
 
             // Current Coat Name & Status
-            g.DrawString(current.Whale == null ? loc.Coats[current.Coat] : WhaleLabel(current.Lang), nameFont, inkB, new RectangleF(lx, stageR.Bottom + 14, lwPane, 22), fmtC);
+            g.DrawString(current.Whale == null ? loc.Coats[current.Coat] : PetCatalog.Label(current.SelectedPet,current.Lang), nameFont, inkB, new RectangleF(lx, stageR.Bottom + 14, lwPane, 22), fmtC);
             string statusLine = !string.IsNullOrEmpty(currentActionLabel) ? currentActionLabel : (current.Paused ? loc.PausedNote : loc.RunningNote);
             if(current.Whale!=null&&!current.Whale.HasLive&&current.Whale.ClipCount==0)statusLine=MissingActionsLabel;
             g.DrawString(statusLine, subFont, mutedB, new RectangleF(lx, stageR.Bottom + 38, lwPane, 18), fmtC);
@@ -623,25 +623,28 @@ sealed partial class StudioWindow : Form
                 using (var tb = new SolidBrush(rHov ? accent : muted))
                     g.DrawString(loc.RandomCoat, noteFont, tb, new RectangleF(randR.X + 24, randR.Y, randR.Width - 28, randR.Height), fmtL);
                 if (recordZones) AddZone(randR, "randomCoat", 0);
-                float cy = contentY + 26, cGap = 9f, rGap = current.WhaleAvailable ? 8f : 9f;
-                float cw = (rw - cGap * 2f) / 3f, ch = current.WhaleAvailable ? 44f : 55f;
+                int petCount=current.PetIds.Length, rows=(12+petCount+2)/3;
+                float cy=contentY+26,cGap=9f,rGap=rows>=6?5f:rows==5?8f:9f;
+                float cw=(rw-2*cGap)/3f, ch=Math.Min(55f,(LogicalH-86f-18f-cy-rGap*(rows-1))/rows);
                 using (var coatFont = new Font("Microsoft YaHei UI", 11.8f, FontStyle.Bold, GraphicsUnit.Pixel))
                 {
-                    int choiceCount = current.WhaleAvailable ? 13 : 12;
+                    int choiceCount = 12+petCount;
                     for (int i = 0; i < choiceCount; i++)
                     {
-                        bool isWhale = i == 12;
-                        string tag = isWhale ? "whale" : "coat";
-                        int choice = isWhale ? 0 : i;
+                        bool isWhale = i >= 12;
+                        string tag = isWhale ? "pet" : "coat";
+                        int choice = isWhale ? current.PetIds[i-12] : i;
                         int col = i % 3, row = i / 3;
                         var cr = new RectangleF(rx + col * (cw + cGap), cy + row * (ch + rGap), cw, ch);
-                        bool sel = isWhale ? current.Whale != null : current.Whale == null && current.Coat == i;
+                        bool sel = isWhale ? current.SelectedPet==choice : current.SelectedPet==0 && current.Coat == i;
                         bool hov = IsHover(tag, choice);
                         FillRound(g, cr, 12f, sel ? accentSoft : hov ? cardHover : card, sel || hov ? accent : border, sel ? 1.8f : 1.05f);
-                        if (isWhale) DrawMiniWhale(g, cr.X + 21, cr.Y + ch * .5f);
+                        if (isWhale && choice>1) {
+                            using(var chipInk=new SolidBrush(accent))g.DrawString(choice==2?"S":choice==3?"A":choice==4?"C":"Y",coatFont,chipInk,new RectangleF(cr.X+7,cr.Y,27,ch),fmtC);
+                        } else if (isWhale) DrawMiniWhale(g, cr.X + 21, cr.Y + ch * .5f);
                         else DrawMiniCat(g, cr.X + 21, cr.Y + ch * .5f, 29, i);
                         using (var tb = new SolidBrush(sel ? (darkMode ? Color.White : Color.FromArgb(148, 66, 18)) : ink))
-                            g.DrawString(isWhale ? WhaleLabel(current.Lang) : loc.Coats[i], coatFont, tb, new RectangleF(cr.X + 39, cr.Y, cr.Width - 43, ch), fmtL);
+                            g.DrawString(isWhale ? PetCatalog.Label(choice,current.Lang) : loc.Coats[i], coatFont, tb, new RectangleF(cr.X + 39, cr.Y, cr.Width - 43, ch), fmtL);
                         if (recordZones) AddZone(cr, tag, choice);
                     }
                 }
@@ -729,7 +732,7 @@ sealed partial class StudioWindow : Form
                 var fadeCard = new RectangleF(rx, sy + 42f, rw, 34f);
                 bool fadeHover = IsHover("textFade", 0);
                 FillRound(g, fadeCard, 12f, fadeHover ? cardHover : card, fadeHover ? accent : border, 1.05f);
-                string[] fadeLabels = { "文字上方淡出宠物", "文字上方淡出寵物", "Fade pet over text", "文字の上でペットを薄く", "Dim pet over text" };
+                string[] fadeLabels = { "阅读或输入时淡化桌宠", "閱讀或輸入時淡化桌寵", "Dim pet while reading or typing", "読書・入力時はペットを薄く", "Dim pet while reading or typing" };
                 int fadeLang = Math.Max(0, Math.Min(current.Lang, fadeLabels.Length - 1));
                 g.DrawString(fadeLabels[fadeLang], chipFont, inkB, new RectangleF(fadeCard.X + 14, fadeCard.Y, rw - 68, fadeCard.Height), fmtL);
                 var fadeToggle = new RectangleF(fadeCard.Right - 48, fadeCard.Y + 6, 38, 22);
@@ -920,7 +923,7 @@ sealed partial class StudioWindow : Form
         if (tag == "tab") { activeTab = idx; Invalidate(); return; }
         if (tag == "stage") { queuedPreviewDemo = "pawLeft"; currentActionLabel = loc.StudioActions[4]; return; }
         if (tag == "textFade") { if (FadeOverTextToggled != null) FadeOverTextToggled(); return; }
-        if (tag == "whale") { if (current.WhaleAvailable && current.Whale == null && WhaleToggled != null) WhaleToggled(); currentActionLabel = ""; return; }
+        if (tag == "pet") { if (Array.IndexOf(current.PetIds,idx)>=0 && PetPicked!=null) PetPicked(idx); currentActionLabel = ""; return; }
         if (tag == "coat") { if (CoatPicked != null) CoatPicked(idx); currentActionLabel = ""; return; }
         if (tag == "randomCoat")
         {

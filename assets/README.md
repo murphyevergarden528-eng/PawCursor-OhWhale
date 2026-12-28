@@ -1,6 +1,8 @@
 # Local assets (not tracked)
 
-Optional and loaded next to `PawCursor.exe`:
+Character assets are optional; the original cats work without them. For OhWhale, place the files below next to `PawCursor.exe`. For another supported character, use the corresponding `Models/ShuBubble/`, `Models/AppleLe/`, `Models/Carlton/`, or `Models/Ayo/` subdirectory beside the executable, with the same asset filenames. The application lists one of these local characters only when its folder contains both a compatible `OhWhale.paw3d` and an `approved.local` marker created for an already reviewed installation. This marker is not a license, does not convert the files, and does not authorize uploading them.
+
+In each character's asset directory:
 
 | File | Purpose |
 |---|---|
