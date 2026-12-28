@@ -15,6 +15,11 @@
 - **角色模型**：此次使用的是项目委托方提供的 `哦鲸鲸.blend`，不是已核实的 PEKO 或 Sketchfab 公共模型。原作者、官方链接及再分发授权没有可靠记录，故本仓库不附原模型、贴图、动画、权重映射或它们的导出物。提交此源码不改变第三方素材的权利状态。
 - 角色不代表 DeepSeek 或原项目官方发布。进一步说明见 [CREDITS.md](CREDITS.md)。
 
+
+## 原版动作参考与自动化提示词
+
+- [可复制的桌宠制作提示词](docs/PAWCURSOR-PET-PROMPT.md)：支持网上找模型或使用本机文件。
+- [原版动作参考](docs/motion-reference/README.md)：包含源码、导出脚本、关节轨迹与预览图。
 ## 构建
 
 Windows x64，使用系统自带的 64 位 .NET Framework C# 编译器。请在本机准备同版本的官方 PawCursor 源码解压目录（含 `sounds` 与 `src/cat.ico`），然后执行：
