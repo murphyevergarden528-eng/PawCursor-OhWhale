@@ -12,7 +12,7 @@
 ## 出处与授权
 
 - **原项目**：[miniongk/PawCursor v1.5.4](https://github.com/miniongk/PawCursor/releases/tag/v1.5.4)，提交 `8d8e380b4392d17c9580b846b4dd4954952fc6e9`。原作者 miniongk；原代码 MIT，保留 [LICENSE](LICENSE)。
-- **角色模型**：此次使用的是项目委托方提供的 `哦鲸鲸.blend`，不是已核实的 PEKO 或 Sketchfab 公共模型。原作者、官方链接及再分发授权没有可靠记录，故本仓库不附原模型、贴图、动画、权重映射或它们的导出物。提交此源码不改变第三方素材的权利状态。
+- **角色模型参考**：[【DeepSeek鲸鱼娘】哦鲸鲸·大肥鱼·Q版模型](https://www.aplaybox.com/details/model/99Aepi1Uop6E)，模之屋发布者「突破次元的震震」，页面注明形象风格参考 @Y悠嗖O、@这个刀子真甜。页面标注非商用、允许修改和二次配布、需完整借物表。实际适配使用的是用户提供的 `哦鲸鲸.blend`；尚未核实它与页面配布的 FBX 是否同一文件版本。此仓库不分发模型、贴图或衍生动画。
 - 角色不代表 DeepSeek 或原项目官方发布。进一步说明见 [CREDITS.md](CREDITS.md)。
 
 
