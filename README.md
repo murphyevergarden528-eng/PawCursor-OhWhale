@@ -1,6 +1,12 @@
-# paw Cursor改版
+# PawCursor 桌宠工坊
 
 一个非官方的 Windows 桌宠改版，基于 PawCursor v1.5.4，保留原版小猫。此仓库只发布源码、构建说明及出处，不包含第三方角色素材和可执行文件。
+
+## 展示视频
+
+[观看或下载《PawCursor 桌宠工坊：三只桌宠》](https://github.com/murphyevergarden528-eng/PawCursor-PetWorkshop/releases/tag/demo-20261229)
+
+26 秒竖屏演示：黍泡泡、哦鲸鲸、Carlton Snow 的原生动作和本地拖动物件，鼠标轨迹为模拟输入。视频展示的是本机定制效果；公开仓库不提供第三方模型、游戏原图、独立贴图或含这些素材的可执行文件。鸣谢见 [CREDITS.md](CREDITS.md)。
 
 ## 功能
 

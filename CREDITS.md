@@ -16,3 +16,9 @@
 
 ## Build assets
 The upstream icon and sound effects are not redistributed here. The local-only build references them from the supplied upstream v1.5.4 checkout.
+
+## Showcase video / 展示视频
+- **原项目：** [miniongk/PawCursor v1.5.4](https://github.com/miniongk/PawCursor/releases/tag/v1.5.4)。
+- **模型：** 黍泡泡 — [瑜音](https://www.aplaybox.com/details/model/NpCFtdDvB1hB)；哦鲸鲸参考 — [突破次元的震震](https://www.aplaybox.com/details/model/99Aepi1Uop6E)（页面署名参考 @Y悠嗖O、@这个刀子真甜）；Carlton Snow — [奥尔良小伞](https://www.aplaybox.com/details/model/s9jqSWVJ9FuA)。
+- **枢壤仪：** 《明日方舟：终末地》游戏道具图，权利归原权利人；[基础款视觉出处](https://warfarin.wiki/cn/items/item_device_xiranite_nexus_1)。只在展示画面中出现，不提供独立素材。
+- **剪辑参考：** [山寻山的桌宠演示](https://www.douyin.com/video/7724367270889671609)，未使用其画面及音乐。演示视频使用原创点击与转场音效。
